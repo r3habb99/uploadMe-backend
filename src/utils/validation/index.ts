@@ -44,7 +44,7 @@ export const createValidationMiddleware = (schema: Joi.Schema, property: 'body' 
     } catch (error) {
       res.status(400).json({
         error: 'Validation Error',
-        message: error.message,
+        message: (error as Error).message,
       });
     }
   };

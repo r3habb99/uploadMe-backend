@@ -19,9 +19,38 @@ const userSchema = new Schema<IUser>({
     minlength: 8,
   },
   role: {
-    type: String,
+    type: Number,
     enum: Object.values(UserRole),
     default: UserRole.USER,
+  },
+  profile: {
+    firstName: {
+      type: String,
+      trim: true,
+    },
+    lastName: {
+      type: String,
+      trim: true,
+    },
+    profilePicture: {
+      type: String,
+    },
+    phoneNumber: {
+      type: String,
+      trim: true,
+    },
+    bio: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+    },
+    dateOfBirth: {
+      type: Date,
+    },
+    location: {
+      type: String,
+      trim: true,
+    },
   },
   isActive: {
     type: Boolean,
@@ -50,12 +79,12 @@ const userSchema = new Schema<IUser>({
   timestamps: true,
   toJSON: {
     virtuals: true,
-    transform: function(doc, ret) {
-      delete ret.password;
-      delete ret.refreshTokens;
-      delete ret.emailVerificationToken;
-      delete ret.passwordResetToken;
-      delete ret.__v;
+    transform: function(_doc, ret: any) {
+      delete ret['password'];
+      delete ret['refreshTokens'];
+      delete ret['emailVerificationToken'];
+      delete ret['passwordResetToken'];
+      delete ret['__v'];
       return ret;
     },
   },
@@ -75,27 +104,33 @@ userSchema.pre('save', async function(next) {
 });
 
 // Instance method to compare password
-userSchema.methods.comparePassword = async function(candidatePassword: string): Promise<boolean> {
-  return bcrypt.compare(candidatePassword, this.password);
+userSchema.methods['comparePassword'] = async function(candidatePassword: string): Promise<boolean> {
+  return bcrypt.compare(candidatePassword, this['password']);
 };
 
 // Instance method to generate auth tokens
-userSchema.methods.generateAuthTokens = async function() {
-  const accessToken = jwt.sign(
-    { id: this._id, email: this.email, role: this.role },
+userSchema.methods['generateAuthTokens'] = async function() {
+  const payload = {
+    id: this['_id'].toString(),
+    email: this['email'],
+    role: this['role']
+  };
+  const accessToken = (jwt.sign as any)(
+    payload,
     authConfig.jwt.secret,
     { expiresIn: authConfig.jwt.expiresIn }
   );
-  
-  const refreshToken = jwt.sign(
-    { id: this._id },
+
+  const refreshPayload = { id: this['_id'].toString() };
+  const refreshToken = (jwt.sign as any)(
+    refreshPayload,
     authConfig.jwt.refreshSecret,
     { expiresIn: authConfig.jwt.refreshExpiresIn }
   );
   
   // Store refresh token
-  this.refreshTokens.push(refreshToken);
-  await this.save();
+  this['refreshTokens'].push(refreshToken);
+  await this['save']();
   
   return { accessToken, refreshToken };
 };

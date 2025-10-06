@@ -37,7 +37,7 @@ export interface DownloadFileRequest extends AuthenticatedRequest {
   };
 }
 
-export interface GetFilesRequest extends AuthenticatedRequest {
+export interface GetFilesRequest extends Omit<AuthenticatedRequest, 'query'> {
   query: PaginationQuery & {
     search?: string;
     mimetype?: string;

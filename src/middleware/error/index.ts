@@ -60,13 +60,13 @@ export const errorHandler = (
   }
 
   // Don't leak error details in production
-  if (process.env.NODE_ENV === 'production' && statusCode === 500) {
+  if (process.env['NODE_ENV'] === 'production' && statusCode === 500) {
     message = 'Internal Server Error';
   }
 
   res.status(statusCode).json({
     error: message,
-    ...(process.env.NODE_ENV === 'development' && { stack: error.stack }),
+    ...(process.env['NODE_ENV'] === 'development' && { stack: error.stack }),
   });
 };
 

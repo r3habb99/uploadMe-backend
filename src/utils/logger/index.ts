@@ -1,9 +1,9 @@
 import winston from 'winston';
 import path from 'path';
 
-const logLevel = process.env.LOG_LEVEL || 'info';
-const logFilePath = process.env.LOG_FILE_PATH || './logs/app.log';
-const errorLogFilePath = process.env.LOG_ERROR_FILE_PATH || './logs/error.log';
+const logLevel = process.env['LOG_LEVEL'] || 'info';
+const logFilePath = process.env['LOG_FILE_PATH'] || './logs/app.log';
+const errorLogFilePath = process.env['LOG_ERROR_FILE_PATH'] || './logs/error.log';
 
 // Create logs directory if it doesn't exist
 const logDir = path.dirname(logFilePath);
@@ -36,7 +36,7 @@ const logger = winston.createLogger({
 });
 
 // If we're not in production, log to the console as well
-if (process.env.NODE_ENV !== 'production') {
+if (process.env['NODE_ENV'] !== 'production') {
   logger.add(new winston.transports.Console({
     format: winston.format.combine(
       winston.format.colorize(),

@@ -143,21 +143,119 @@ backend/
 - `npm run format` - Format code with Prettier
 - `npm run typecheck` - Run TypeScript type checking
 
-## 🔗 API Endpoints
+## 🔗 API Documentation
 
-### REST API (File Operations)
+The REST API is available at `/api/v1` with the following endpoints:
 
-- `POST /api/v1/files/upload` - Upload single file
-- `POST /api/v1/files/upload/multiple` - Upload multiple files
-- `GET /api/v1/files/:id/download` - Download file
-- `GET /api/v1/files/:id` - Get file metadata
-- `DELETE /api/v1/files/:id` - Delete file
+### 🔐 Authentication Endpoints (`/auth`)
 
-### REST API (Business Logic)
+- `POST /auth/register` - Register new user
+- `POST /auth/login` - User login
+- `POST /auth/refresh` - Refresh access token
+- `POST /auth/logout` - Logout user
+- `POST /auth/logout-all` - Logout from all devices
+- `GET /auth/profile` - Get current user profile
+- `PUT /auth/change-password` - Change password
+- `POST /auth/forgot-password` - Request password reset
+- `POST /auth/reset-password` - Reset password
+- `POST /auth/verify-email` - Verify email address
 
-- User management endpoints: `/api/v1/users/*`
-- Authentication endpoints: `/api/v1/auth/*`
-- File metadata endpoints: `/api/v1/files/*` (metadata operations)
+### 👥 User Management (`/users`)
+
+**User Operations:**
+
+- `PUT /users/profile` - Update own profile
+
+**Admin Operations:**
+
+- `GET /users` - Get all users (with filtering)
+- `POST /users` - Create new user
+- `GET /users/:userId` - Get user by ID
+- `PUT /users/:userId` - Update user
+- `DELETE /users/:userId` - Delete user
+- `PUT /users/:userId/activate` - Activate user
+- `PUT /users/:userId/deactivate` - Deactivate user
+- `GET /users/stats` - Get user statistics
+
+**Email Campaigns (Admin):**
+
+- `POST /users/email-campaign` - Create email campaign
+- `GET /users/email-campaigns` - List email campaigns
+- `POST /users/email-campaigns/:id/send` - Send campaign
+- `GET /users/email-campaigns/:id/stats` - Campaign stats
+
+### 📁 Media Management (`/media`)
+
+**Public Endpoints:**
+
+- `GET /media/feed` - Get public media feed
+- `GET /media/stats` - Get media statistics
+- `GET /media` - List media (with optional auth)
+- `GET /media/:id` - Get media details
+- `GET /media/:id/download` - Download media file
+- `GET /media/:id/comments` - Get media comments
+
+**User Endpoints (Authentication Required):**
+
+- `POST /media/upload` - Upload media file
+- `GET /media/my-media` - Get user's own media
+- `PUT /media/:id` - Update media
+- `DELETE /media/:id` - Delete media
+- `POST /media/:id/like` - Like media
+- `DELETE /media/:id/like` - Unlike media
+- `POST /media/:id/dislike` - Dislike media
+- `DELETE /media/:id/dislike` - Remove dislike
+- `POST /media/:id/comments` - Add comment
+- `PUT /media/comments/:id` - Update comment
+- `DELETE /media/comments/:id` - Delete comment
+
+### 🛡️ Admin Operations (`/admin`)
+
+**Dashboard & Statistics:**
+
+- `GET /admin/dashboard` - Get dashboard stats
+
+**Upload Request Management:**
+
+- `GET /admin/upload-requests` - Get pending requests
+- `PUT /admin/upload-requests/:id/approve` - Approve request
+- `PUT /admin/upload-requests/:id/reject` - Reject request
+
+**Media Management:**
+
+- `GET /admin/media` - Get all media (admin view)
+- `PUT /admin/media/bulk-approve` - Bulk approve media
+- `PUT /admin/media/bulk-reject` - Bulk reject media
+- `DELETE /admin/media/:id` - Delete media (admin)
+
+### 📋 Key Features
+
+**Authentication & Authorization:**
+
+- JWT-based authentication with refresh tokens
+- Role-based access control (Admin: 0, User: 1)
+- Email verification and password reset
+
+**Media Management:**
+
+- Support for images, videos, audio, and documents
+- Privacy settings (Public/Private)
+- Admin approval workflow for public content
+- Like/dislike and comment system
+
+**Admin Features:**
+
+- User management and statistics
+- Upload request approval/rejection
+- Email campaign management
+- Bulk operations on media
+
+**Security:**
+
+- Request validation with Joi schemas
+- File type and size validation
+- Rate limiting and CORS protection
+- Secure password requirements
 
 ## 🏛️ Architecture Principles
 

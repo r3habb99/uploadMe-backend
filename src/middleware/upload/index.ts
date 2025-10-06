@@ -1,6 +1,6 @@
 import multer from 'multer';
 import path from 'path';
-import { Request } from 'express';
+import { Request, RequestHandler } from 'express';
 import { serverConfig } from '@/config';
 import { generateUniqueFilename, ensureDirectoryExists, isAllowedFileType } from '@/utils/file';
 import { CustomError } from '@/middleware/error';
@@ -41,17 +41,17 @@ const upload = multer({
 });
 
 // Middleware for single file upload
-export const uploadSingle = (fieldName: string = 'file') => {
+export const uploadSingle = (fieldName: string = 'file'): RequestHandler => {
   return upload.single(fieldName);
 };
 
 // Middleware for multiple file upload
-export const uploadMultiple = (fieldName: string = 'files', maxCount?: number) => {
+export const uploadMultiple = (fieldName: string = 'files', maxCount?: number): RequestHandler => {
   return upload.array(fieldName, maxCount || serverConfig.upload.maxFilesPerRequest);
 };
 
 // Middleware for multiple fields with files
-export const uploadFields = (fields: { name: string; maxCount?: number }[]) => {
+export const uploadFields = (fields: { name: string; maxCount?: number }[]): RequestHandler => {
   return upload.fields(fields);
 };
 

@@ -11,8 +11,8 @@ import { connectDatabase } from '@/config/database';
 import { logger } from '@/utils/logger';
 import { errorHandler } from '@/middleware/error';
 
-// Import routes (to be implemented)
-// import restRoutes from '@/api/rest';
+// Import routes
+import routes from '@/routes';
 
 const app = express();
 
@@ -43,11 +43,8 @@ app.get('/health', (req, res) => {
   });
 });
 
-// API routes (to be implemented)
-// app.use(`${serverConfig.apiPrefix}/${serverConfig.apiVersion}`, restRoutes);
-
-// REST API routes will be mounted here
-// app.use(`${serverConfig.apiPrefix}/${serverConfig.apiVersion}`, restRoutes);
+// Mount API routes
+app.use(`${serverConfig.apiPrefix}/${serverConfig.apiVersion}`, routes);
 
 // Error handling middleware (should be last)
 app.use(errorHandler);

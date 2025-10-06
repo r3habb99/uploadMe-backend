@@ -1,16 +1,9 @@
-// Route aggregator
-// Combines all REST API routes
-
 import { Router } from 'express';
+import restRoutes from '@/api/rest';
 
-const router = Router();
+const router: Router = Router();
 
-// TODO: Import and use route modules
-// import fileRoutes from '@/api/rest';
-// import authRoutes from './auth';
-
-// TODO: Mount routes
-// router.use('/files', fileRoutes);
-// router.use('/auth', authRoutes);
+// Mount REST API routes
+router.use('/', restRoutes);
 
 export default router;

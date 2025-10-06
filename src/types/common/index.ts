@@ -74,9 +74,8 @@ export interface SortOptions {
 }
 
 export enum UserRole {
-  ADMIN = 'admin',
-  USER = 'user',
-  MODERATOR = 'moderator',
+  ADMIN = 0,
+  USER = 1,
 }
 
 export enum FileStatus {
@@ -86,4 +85,47 @@ export enum FileStatus {
   PROCESSED = 'processed',
   ERROR = 'error',
   DELETED = 'deleted',
+}
+
+export enum MediaPrivacy {
+  PUBLIC = 'public',
+  PRIVATE = 'private',
+}
+
+export enum MediaApprovalStatus {
+  PENDING = 'pending',
+  APPROVED = 'approved',
+  REJECTED = 'rejected',
+}
+
+export enum MediaType {
+  IMAGE = 'image',
+  VIDEO = 'video',
+  DOCUMENT = 'document',
+  AUDIO = 'audio',
+}
+
+export interface MediaInteraction {
+  userId: string;
+  type: 'like' | 'dislike';
+  createdAt: Date;
+}
+
+export interface MediaComment {
+  id: string;
+  userId: string;
+  content: string;
+  parentId?: string; // For replies
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface UserProfile {
+  firstName?: string;
+  lastName?: string;
+  profilePicture?: string;
+  phoneNumber?: string;
+  bio?: string;
+  dateOfBirth?: Date;
+  location?: string;
 }

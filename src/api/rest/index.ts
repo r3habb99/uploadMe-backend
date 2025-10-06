@@ -1,16 +1,24 @@
-// REST API Routes
-// Dedicated to file upload and download operations
-
 import { Router } from 'express';
+import authRoutes from './auth.routes';
+import userRoutes from './user.routes';
+import mediaRoutes from './media.routes';
+import adminRoutes from './admin.routes';
 
-const router = Router();
+const router: Router = Router();
 
-// TODO: Implement REST routes
-// POST /files/upload - Single file upload
-// POST /files/upload/multiple - Multiple file upload
-// GET /files/:id/download - Download file
-// GET /files/:id - Get file metadata
-// DELETE /files/:id - Delete file
-// GET /files - List files with pagination
+// Mount route modules
+router.use('/auth', authRoutes);
+router.use('/users', userRoutes);
+router.use('/media', mediaRoutes);
+router.use('/admin', adminRoutes);
+
+// Health check for API
+router.get('/health', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'REST API is healthy',
+    timestamp: new Date().toISOString(),
+  });
+});
 
 export default router;
