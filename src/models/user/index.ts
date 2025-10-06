@@ -20,7 +20,7 @@ const userSchema = new Schema<IUser>({
   },
   role: {
     type: Number,
-    enum: Object.values(UserRole),
+    enum: [UserRole.ADMIN, UserRole.USER],
     default: UserRole.USER,
   },
   profile: {
@@ -79,7 +79,7 @@ const userSchema = new Schema<IUser>({
   timestamps: true,
   toJSON: {
     virtuals: true,
-    transform: function(_doc, ret: any) {
+    transform: function(doc, ret: any) {
       delete ret['password'];
       delete ret['refreshTokens'];
       delete ret['emailVerificationToken'];
@@ -99,7 +99,7 @@ userSchema.virtual('id').get(function() {
 userSchema.pre('save', async function(next) {
   if (!this.isModified('password')) return next();
 
-  this.password = await bcrypt.hash(this.password, authConfig.security.bcryptSaltRounds);
+  this['password'] = await bcrypt.hash(this['password'], authConfig.security.bcryptSaltRounds);
   next();
 });
 
@@ -110,28 +110,22 @@ userSchema.methods['comparePassword'] = async function(candidatePassword: string
 
 // Instance method to generate auth tokens
 userSchema.methods['generateAuthTokens'] = async function() {
-  const payload = {
-    id: this['_id'].toString(),
-    email: this['email'],
-    role: this['role']
-  };
   const accessToken = (jwt.sign as any)(
-    payload,
+    { id: this['_id'], email: this['email'], role: this['role'] },
     authConfig.jwt.secret,
     { expiresIn: authConfig.jwt.expiresIn }
   );
 
-  const refreshPayload = { id: this['_id'].toString() };
   const refreshToken = (jwt.sign as any)(
-    refreshPayload,
+    { id: this['_id'] },
     authConfig.jwt.refreshSecret,
     { expiresIn: authConfig.jwt.refreshExpiresIn }
   );
-  
+
   // Store refresh token
   this['refreshTokens'].push(refreshToken);
   await this['save']();
-  
+
   return { accessToken, refreshToken };
 };
 

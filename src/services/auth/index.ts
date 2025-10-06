@@ -1,4 +1,3 @@
-import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import { User } from '@/models';
@@ -13,7 +12,7 @@ export interface RegisterData {
   firstName?: string;
   lastName?: string;
   phoneNumber?: string;
-  role?: UserRole;
+  // Note: role is not included as public registration only creates USER accounts
 }
 
 export interface LoginData {
@@ -39,10 +38,10 @@ export interface ChangePasswordData {
 
 export class AuthService {
   /**
-   * Register a new user
+   * Register a new user (Only allows USER role)
    */
   static async register(userData: RegisterData): Promise<AuthTokens> {
-    const { email, password, firstName, lastName, phoneNumber, role = UserRole.USER } = userData;
+    const { email, password, firstName, lastName, phoneNumber } = userData;
 
     // Check if user already exists
     const existingUser = await User.findOne({ email });
@@ -58,11 +57,11 @@ export class AuthService {
       );
     }
 
-    // Create user
+    // Create user with USER role only (admins cannot be created through registration)
     const user = new User({
       email,
       password,
-      role,
+      role: UserRole.USER, // Force USER role for public registration
       profile: {
         firstName,
         lastName,

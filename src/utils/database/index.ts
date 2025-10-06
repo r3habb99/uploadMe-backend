@@ -4,6 +4,9 @@ import mongoose from 'mongoose';
  * Utility functions for database operations
  */
 
+// Export seeding functions
+export * from './seed';
+
 export const isValidObjectId = (id: string): boolean => {
   return mongoose.Types.ObjectId.isValid(id);
 };

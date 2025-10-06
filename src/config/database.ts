@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { logger } from '@/utils/logger';
+import { initializeDatabase } from '@/utils/database';
 
 interface DatabaseConfig {
   uri: string;
@@ -21,10 +22,13 @@ const getDatabaseConfig = (): DatabaseConfig => {
 export const connectDatabase = async (): Promise<void> => {
   try {
     const { uri, options } = getDatabaseConfig();
-    
+
     await mongoose.connect(uri, options);
-    
+
     logger.info('Database connected successfully');
+
+    // Initialize database with admin users and other required data
+    await initializeDatabase();
   } catch (error) {
     logger.error('Database connection failed:', error);
     process.exit(1);

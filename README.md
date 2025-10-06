@@ -126,11 +126,35 @@ backend/
    ```bash
    # Development mode
    npm run dev
-   
+
    # Production build
    npm run build
    npm start
    ```
+
+### 👨‍💼 Admin Setup
+
+The application automatically creates admin users on first startup. Admin users are pre-configured and cannot be created through public registration.
+
+**Default Admin Credentials:**
+
+- Email: `admin@uploadme.com` (configurable via `ADMIN_EMAIL`)
+- Password: `AdminPassword123!` (configurable via `ADMIN_PASSWORD`)
+
+**Important Security Notes:**
+
+1. **Change default admin credentials** in production by setting `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables
+2. Admin users are automatically created with verified email status
+3. Only regular users can register through the `/auth/register` endpoint
+4. Admin users must be created through the seeding system or admin panel
+
+**Admin Capabilities:**
+
+- User management (create, update, delete, activate/deactivate users)
+- Media management (approve/reject uploads, bulk operations)
+- Upload request management
+- Dashboard statistics and analytics
+- Email campaign management
 
 ## 📝 Available Scripts
 

@@ -2,7 +2,6 @@ import { Request, Response } from 'express';
 import { AuthService } from '@/services/auth';
 import { AuthenticatedRequest } from '@/middleware/auth';
 import { asyncHandler } from '@/middleware/error';
-import { UserRole } from '@/types/common';
 
 export class AuthController {
   /**
@@ -18,7 +17,7 @@ export class AuthController {
       firstName,
       lastName,
       phoneNumber,
-      role: UserRole.USER, // Default to user role
+      // Note: role is automatically set to USER in the service
     });
 
     res.status(201).json({
