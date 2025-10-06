@@ -8,7 +8,7 @@ export const uploadMediaSchema = Joi.object({
     .messages({
       'any.only': 'Invalid privacy setting',
     }),
-  
+
   description: Joi.string()
     .trim()
     .max(1000)
@@ -16,10 +16,14 @@ export const uploadMediaSchema = Joi.object({
     .messages({
       'string.max': 'Description cannot exceed 1000 characters',
     }),
-  
+
   tags: Joi.string()
     .optional(), // Will be parsed as JSON array
-});
+
+  // Allow title field but ignore it (for backward compatibility)
+  title: Joi.string()
+    .optional(),
+}).options({ allowUnknown: false });
 
 export const updateMediaSchema = Joi.object({
   privacy: Joi.string()

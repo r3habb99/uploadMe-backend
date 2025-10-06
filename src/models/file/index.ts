@@ -79,6 +79,22 @@ const mediaSchema = new Schema<IMedia>({
     type: String,
     enum: Object.values(MediaType),
     required: true,
+    default: function() {
+      // Set default based on mimetype if available
+      if (this.mimetype) {
+        const mimetype = this.mimetype.toLowerCase();
+        if (mimetype.startsWith('image/')) {
+          return MediaType.IMAGE;
+        } else if (mimetype.startsWith('video/')) {
+          return MediaType.VIDEO;
+        } else if (mimetype.startsWith('audio/')) {
+          return MediaType.AUDIO;
+        } else {
+          return MediaType.DOCUMENT;
+        }
+      }
+      return MediaType.DOCUMENT; // fallback
+    },
   },
   likes: [{
     userId: {
@@ -226,7 +242,15 @@ mediaSchema.methods['hasUserDisliked'] = function(userId: string): boolean {
 
 // Pre-save middleware to determine media type from mimetype
 mediaSchema.pre('save', function(next) {
-  if (this.isModified('mimetype')) {
+  console.log('Pre-save hook triggered:', {
+    isNew: this.isNew,
+    isModified: this.isModified('mimetype'),
+    mimetype: this.mimetype,
+    currentMediaType: this.mediaType
+  });
+
+  // Set mediaType for new documents or when mimetype is modified
+  if (this.isNew || this.isModified('mimetype')) {
     const mimetype = this.mimetype.toLowerCase();
 
     if (mimetype.startsWith('image/')) {
@@ -238,6 +262,8 @@ mediaSchema.pre('save', function(next) {
     } else {
       this.mediaType = MediaType.DOCUMENT;
     }
+
+    console.log('MediaType set to:', this.mediaType);
 
     // Auto-approve private uploads
     if (this.privacy === MediaPrivacy.PRIVATE && this.approvalStatus === MediaApprovalStatus.PENDING) {

@@ -34,7 +34,7 @@ export interface MediaFilter {
   createdBefore?: Date;
 }
 
-export interface FilePaginationOptions {
+export interface PaginationOptions {
   page?: number;
   limit?: number;
   sort?: string;
@@ -107,11 +107,8 @@ export class MediaService {
       await uploadRequest.save();
     }
 
-    if (uploadRequest) {
-      return { media, uploadRequest };
-    } else {
-      return { media };
-    }
+    // @ts-ignore
+    return { media, uploadRequest };
   }
 
   /**
@@ -150,7 +147,7 @@ export class MediaService {
    */
   static async getMediaList(
     filters: MediaFilter = {},
-    options: FilePaginationOptions = {},
+    options: PaginationOptions = {},
     userId?: string,
     userRole?: UserRole
   ): Promise<MediaListResponse> {
@@ -306,12 +303,8 @@ export class MediaService {
     }
 
     await media.save();
-
-    if (uploadRequest) {
-      return { media, uploadRequest };
-    } else {
-      return { media };
-    }
+    // @ts-ignore
+    return { media, uploadRequest };
   }
 
   /**
@@ -380,7 +373,7 @@ export class MediaService {
    * Get public feed
    */
   static async getPublicFeed(
-    options: FilePaginationOptions = {}
+    options: PaginationOptions = {}
   ): Promise<MediaListResponse> {
     return this.getMediaList(
       {
@@ -484,7 +477,8 @@ export class MediaService {
     await comment.save();
 
     // Add comment to media
-    (media.comments as any).push(comment._id);
+    // @ts-ignore
+    media.comments.push(comment._id);
     await media.save();
 
     return comment;
@@ -495,7 +489,7 @@ export class MediaService {
    */
   static async getMediaComments(
     mediaId: string,
-    options: FilePaginationOptions = {},
+    options: PaginationOptions = {},
     userId?: string,
     userRole?: UserRole
   ): Promise<{
@@ -605,7 +599,7 @@ export class MediaService {
    * Get upload requests (Admin only)
    */
   static async getUploadRequests(
-    options: FilePaginationOptions = {}
+    options: PaginationOptions = {}
   ): Promise<{
     requests: IUploadRequest[];
     pagination: PaginationInfo;
